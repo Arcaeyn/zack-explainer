@@ -53,6 +53,13 @@ Edit `brand.json` to change the end card: name, tagline, call-to-action, icon an
 | `template/` | The pipeline copied into each project: Blender helpers, the `ShotScene` animation base, renderer, voiceover alignment, captions and end card, sound mixer and a demo video |
 | `examples/autotable/` | The first finished video, "How an automatic mahjong table works": scene, model, sound cues and research brief. It predates the template, so it serves as reference code rather than something to run |
 
+## License
+
+The code and docs are released under the MIT License (see `LICENSE`). Two exceptions:
+
+- The Inter fonts keep their SIL Open Font License.
+- The Mahjong Dojo name and app icon in the default `brand.json` and `template/comp/assets/icon.png` are not covered by the MIT License. Replace them with your own brand.
+
 ## Credits
 
 - **Fonts:** Inter and Inter Tight, under the SIL Open Font License (`template/comp/fonts/LICENSE-Inter.txt`).
