@@ -1,0 +1,11 @@
+{
+  "endcard": true,
+  "name": "Mahjong Dojo",
+  "tagline": "Learn mahjong, step by step",
+  "cta": "Try it free for 7 days",
+  "cta_icon": "apple",
+  "icon": "comp/assets/icon.png",
+  "bg": ["#13705A", "#0B4A3B", "#082F26"],
+  "cta_text": "#0B4A3B",
+  "caption": { "top": 1452, "size": 66 }
+}

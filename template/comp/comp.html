@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'InterTight'; font-weight: 800; src: url(/comp/fonts/inter-tight-latin-800-normal.woff2); }
+@font-face { font-family: 'Inter'; font-weight: 500; src: url(/comp/fonts/inter-500-normal.woff2); }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+#bg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,.34) 100%); }
+/* Zack D. Films caption: white heavy rounded humanist sans, thin dark edge + soft shadow, fixed at ~77% height */
+#cap { position: absolute; left: 0; right: 0; top: 1452px; text-align: center; font-family: Verdana, Tahoma, sans-serif; font-weight: 700;
+  font-size: 66px; letter-spacing: -0.5px; color: #fff; white-space: nowrap;
+  -webkit-text-stroke: 2.5px rgba(10,10,10,.85); paint-order: stroke fill;
+  text-shadow: 0 3px 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.7); }
+#ec { position: absolute; inset: 0; opacity: 0; font-family: 'InterTight', sans-serif; color: #fff; }
+.ec-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(19,112,90,.92) 0%, rgba(11,74,59,.94) 60%, rgba(8,47,38,.97) 100%); }
+.ec-icon { position: absolute; left: 50%; top: 560px; width: 300px; height: 300px; border-radius: 68px; box-shadow: 0 30px 60px rgba(0,0,0,.35); transform: translate(-50%,0); }
+.ec-name { position: absolute; left: 50%; top: 920px; font-weight: 800; font-size: 104px; letter-spacing: -2px; transform: translate(-50%,0); white-space: nowrap; }
+.ec-line { position: absolute; left: 50%; top: 1050px; font-family: 'Inter'; font-weight: 500; font-size: 46px; color: rgba(255,255,255,.85); transform: translate(-50%,0); white-space: nowrap; }
+.ec-cta { position: absolute; left: 50%; top: 1170px; display: flex; align-items: center; gap: 18px; background: #fff; color: #0B4A3B; padding: 26px 46px; border-radius: 100px; font-weight: 800; font-size: 46px; transform: translate(-50%,0); box-shadow: 0 6px 0 #c9d6d1; white-space: nowrap; }
+</style></head><body>
+<div id="stage"><img id="bg"><div id="vig"></div><div id="cap"></div>
+<div id="ec"><div class="ec-bg"></div><img class="ec-icon"><div class="ec-name" id="ecname"></div>
+<div class="ec-line" id="ecline"></div>
+<div class="ec-cta" id="eccta"><svg id="ecapple" viewBox="0 0 384 512" width="34" height="34"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span id="ecctatext"></span></div></div>
+</div>
+<script>
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+window.setup = async (chunks, ecStart, b) => {
+  window.CH = chunks; window.EC = b.endcard === false ? 1e9 : ecStart;
+  const $ = (id) => document.getElementById(id);
+  $('ecline').textContent = b.tagline || '';
+  $('ecname').textContent = b.name || '';
+  $('ecctatext').textContent = b.cta || '';
+  if (!b.cta) $('eccta').style.display = 'none';
+  if (b.cta_icon !== 'apple') $('ecapple').style.display = 'none';
+  const bg = b.bg || ['#13705A', '#0B4A3B', '#082F26'];
+  document.querySelector('.ec-bg').style.background = `radial-gradient(ellipse at 50% 40%, ${bg[0]}eb 0%, ${bg[1]}f0 60%, ${bg[2]}f7 100%)`;
+  if (b.cta_text) $('eccta').style.color = b.cta_text;
+  if (b.caption) { const c = $('cap'); if (b.caption.top) c.style.top = b.caption.top + 'px'; if (b.caption.size) c.style.fontSize = b.caption.size + 'px'; }
+  const icon = document.querySelector('.ec-icon');
+  if (b.icon) icon.src = '/' + b.icon; else icon.style.display = 'none';
+  await document.fonts.load('800 40px InterTight'); await document.fonts.load('500 40px Inter');
+  if (b.icon && !icon.complete) await new Promise(r => { icon.onload = r; icon.onerror = r; });
+  window.ready = true;
+};
+window.frame = async (src, t) => {
+  const bg = document.getElementById('bg');
+  bg.src = src; await bg.decode();
+  const c = window.CH.find((c) => t >= c.s && t < c.e);
+  document.getElementById('cap').textContent = c ? c.text : '';
+  const k = ease((t - window.EC) / 0.45);
+  const ec = document.getElementById('ec');
+  ec.style.opacity = t < window.EC ? 0 : k;
+  bg.style.filter = t < window.EC ? 'none' : `blur(${12 * k}px)`;
+  ['.ec-icon', '.ec-name', '.ec-line', '.ec-cta'].forEach((s, i) => {
+    const kk = ease((t - window.EC - 0.12 * (i + 1)) / 0.45);
+    const e = document.querySelector(s); e.style.opacity = t < window.EC ? 0 : kk;
+    e.style.transform = `translate(-50%, ${(1 - kk) * 24}px)`;
+  });
+  document.getElementById('cap').style.opacity = t < window.EC ? 1 : 1 - k;
+};
+</script></body></html>

@@ -1,0 +1,9 @@
+{
+  "id": "demo",
+  "rate": 196,
+  "pause": 0.25,
+  "lines": [
+    {"id": "drop", "text": "The ball drops into the box before the lid snaps shut behind it.", "pause": 0.3},
+    {"id": "out", "text": "Then it rolls out the other side.", "pause": 0.2}
+  ]
+}
