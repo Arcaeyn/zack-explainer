@@ -1,4 +1,4 @@
-"""Mix narration + synthesized tile sounds, mux onto the silent render.
+"""Mix narration + synthesized sound cues (+ optional music from data/<id>/music.json), mux onto the silent render.
 
   python tools/mix.py v1  ->  out/v1/v1.mp4
 """
@@ -98,11 +98,45 @@ def hum(rng, dur):
     return 0.22 * s * fade
 
 
+def load_music(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+
+
+def smooth(x, sec):
+    n = max(1, int(sec * SR))
+    return np.convolve(x, np.ones(n) / n, "same")
+
+
+def music_bed(cfg, voice, total):
+    """Music track under the narration. music.json keys:
+      file, delay (s into the video the song starts), skip (s cut from the song's start), gain_db (overall level),
+      duck_db (extra dip while the voice is speaking), fade_in, fade_out (s)."""
+    m = load_music(ROOT / cfg["file"])
+    m = m[int(cfg.get("skip", 0.0) * SR):]
+    out = np.zeros((total, 2))
+    d = int(cfg.get("delay", 0.0) * SR)
+    n = min(len(m), total - d)
+    out[d:d + n] = m[:n]
+    t = np.arange(total) / SR
+    fi, fo = cfg.get("fade_in", 0.05), cfg.get("fade_out", 1.5)
+    end = total / SR - 0.5   # the mix runs 0.5 s past the video; fade out by the video's last frame
+    g = np.clip((t - cfg.get("delay", 0.0)) / max(fi, 1e-3), 0, 1) * np.clip((end - t) / fo, 0, 1)
+    # duck under the voice: smoothed voice envelope -> gain dip, quick attack, slow release
+    v = np.zeros(total); v[:min(total, len(voice))] = np.abs(voice[:total])
+    active = (smooth(v, 0.08) > 0.02).astype(float)
+    duck = 10 ** (-cfg.get("duck_db", 4.0) / 20)
+    dk = 1 - (1 - duck) * np.clip(smooth(active, 0.35) * 1.6, 0, 1)
+    return out * (g * dk * 10 ** (cfg.get("gain_db", -10.0) / 20))[:, None]
+
+
 def main():
     vid = sys.argv[1]
     out = ROOT / "out" / vid
     meta = json.loads((out / "sfx.json").read_text())
-    nar, sr = sf.read(ROOT / "data" / vid / "narration.wav", dtype="float32")
+    data = ROOT / "data" / vid
+    nar, sr = sf.read(data / "narration.wav", dtype="float32")
     assert sr == SR
     total = int((meta["duration"] + 0.5) * SR)
     mix = np.zeros(total)
@@ -121,9 +155,13 @@ def main():
         s = s[: max(0, total - at)]
         fx[at:at + len(s)] += s * g
     mix += fx * 0.55
-    mix /= max(1.0, np.abs(mix).max() / 0.95)
+    st = np.stack([mix, mix], axis=1)
+    mj = data / "music.json"
+    if mj.exists() and "--no-music" not in sys.argv:
+        st += music_bed(json.loads(mj.read_text()), nar, total)
+    st /= max(1.0, np.abs(st).max() / 0.95)
     wav = out / "mix.wav"
-    sf.write(wav, mix.astype("float32"), SR)
+    sf.write(wav, st.astype("float32"), SR)
     final = out / f"{vid}.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out / f"{vid}.silent.mp4"), "-i", str(wav),
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2",

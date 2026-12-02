@@ -151,6 +151,8 @@ Run it in the background:
 5. Composite the captions and end card.
 6. Mix to -14 LUFS, producing `out/<id>/<id>.mp4`.
 
+Music is optional. Write `data/<id>/music.json` with `{"file", "delay", "skip", "gain_db", "duck_db", "fade_out"}` and re-run `tools/mix.py <id>`; this only remixes, so nothing re-renders. Find the song's biggest hit (an onset right after a quiet gap) and pick `delay`/`skip` so the hit lands on the video's biggest camera move. Keep the music 10-15 dB under the voice and let it duck under speech (`duck_db` 4).
+
 It is resumable: re-running skips finished frames. If the narration timing or the scene changed since the last run, delete `out/<id>/final_frames_<pct>` first, or old frames will be reused. If the user wants it faster:
 - `--spp 16` with `SHADOW_RAYS=1` takes about 4.5 s per frame but shows grain.
 - Lower `--pct` makes a smaller video.
