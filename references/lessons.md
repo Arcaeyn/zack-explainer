@@ -15,6 +15,7 @@ Read this before building the scene and again before the final render.
 | "The hands are overlapping" | Two hands driven toward the same centre point | Give each hand its own lane (x offset, yaw), stop it short of the centre, and check the closest approach in stills at the peak time |
 | "Weird window artifact that flickers" | Thin, distant, high-contrast geometry (lattice slats) aliasing and z-fighting from frame to frame | Keep fine repeating detail away from the far background, separate coplanar surfaces by at least 1 cm, and measure frame-to-frame differences in still holds (see the QA section) |
 | "Make the room more visually interesting" | A bare floor and void behind the hero | Build a real set: walls with panelling, shelves of props, practical lights (lamps, neon, lanterns), and secondary furniture out of focus. Keep it darker and less saturated than the hero |
+| "Weird whirring noise in the background" | A continuous `hum:` motor-drone cue under the middle 24 s, about 12 dB below the mix | Don't put continuous drones or beds under the narration. Use short, event-tied cues only (clack, tap, tick, whoosh, brief washes). `hum:` is still in mix.py but should stay unused unless the user asks for it |
 | "The final shot looks good" | A slow pull-back to a high 3/4 diorama with the reveal colour glowing | Reuse this ending: pull back and up over 1.5-2 s, then drift slowly under the last line |
 
 ## EEVEE and Blender (5.x, headless, macOS)
@@ -52,5 +53,5 @@ Read this before building the scene and again before the final render.
   ```
 - **Camera continuity.** Plot or print the camera position per frame. There should be no step larger than about 3x the median step.
 - **Captions.** Read `out/<id>/captions.json`. Check for lone words, captions ending on "the/a/to/and", and captions that stay up across a long pause.
-- **Audio.** Check the narration peak and that loudness is close to -14 LUFS (mix.py applies loudnorm). Make sure no sound cue lands in the middle of a word on a beat that has no visual action.
+- **Audio.** Check that the output is 48 kHz stereo (mix.py forces it; loudnorm otherwise outputs 96 kHz mono). Check the narration peak and that loudness is close to -14 LUFS (mix.py applies loudnorm). Make sure no sound cue lands in the middle of a word on a beat that has no visual action.
 - With ultracode on, have independent reviewer agents watch the finished file frame by frame (glitches, sync, mix) before delivery, and fix what they confirm.

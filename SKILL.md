@@ -147,7 +147,7 @@ Run it in the background:
 1. Import the narration.
 2. Compute the beats.
 3. Render the frames through the crash-tolerant runner (24 spp, half-res ray tracing via `RT_SCALE=2`).
-4. Write the sound cues (`videos/<id>/sfx.py`, `def cues(B, EC, cue, r)`; kinds: clack, tap, tick, chime, low, whoosh, `wash:<dur>`, `hum:<dur>`).
+4. Write the sound cues (`videos/<id>/sfx.py`, `def cues(B, EC, cue, r)`; kinds: clack, tap, tick, chime, low, whoosh, `wash:<dur>`; avoid `hum:<dur>`, because the user disliked a background motor drone).
 5. Composite the captions and end card.
 6. Mix to -14 LUFS, producing `out/<id>/<id>.mp4`.
 

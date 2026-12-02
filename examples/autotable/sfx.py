@@ -16,7 +16,6 @@ for i in range(7):
 # dive: whoosh through the hole, tiles raining onto the disc, motor hum inside
 cue(B["before"] - 0.35, "whoosh", 1.0)
 cue(B["drop"] - 0.1, "wash:%.2f" % (B["where"] - B["drop"] + 0.5), 0.9)
-cue(B["drop"], "hum:%.2f" % (B["so"] - B["drop"] + 0.2), 0.8)
 # flip: taps as tiles turn, the hero flip is a crisp clack; magnets reveal
 for i in range(12):
     cue(B["flip"] - 0.1 + i * (B["same"] - B["flip"] + 0.1) / 12 + r.uniform(-0.04, 0.04), "tap", 0.6)

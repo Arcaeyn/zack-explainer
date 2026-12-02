@@ -126,7 +126,7 @@ def main():
     sf.write(wav, mix.astype("float32"), SR)
     final = out / f"{vid}.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out / f"{vid}.silent.mp4"), "-i", str(wav),
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2",
                     "-shortest", "-movflags", "+faststart", str(final)], check=True)
     print("final ->", final)
 
